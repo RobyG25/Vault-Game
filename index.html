@@ -32,6 +32,14 @@ h1{font-size:28px;margin:8px 0 4px;text-align:center}
 .bad .slot{border-color:var(--bad);color:var(--bad)}
 .big{font-size:56px;text-align:center;color:var(--gold);direction:ltr;margin:10px 0;font-variant-numeric:tabular-nums}
 p{line-height:1.7}
+.gold{background:linear-gradient(90deg,#b8860b,#ffe27a,#f5c542,#ffe27a,#b8860b);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 3s linear infinite}
+@keyframes shine{to{background-position:-200% 0}}
+.loot{display:flex;justify-content:center;gap:14px;font-size:34px;margin:6px 0}
+.loot span{animation:fl 2.4s ease-in-out infinite}
+.loot span:nth-child(2n){animation-delay:.4s}.loot span:nth-child(3n){animation-delay:.8s}
+@keyframes fl{50%{transform:translateY(-8px) rotate(8deg)}}
+.hero{text-align:center;font-size:22px;margin:6px 0 2px}
+.msg{text-align:center;font-size:19px;font-weight:700;color:var(--gold);margin:14px 0}
 </style>
 </head>
 <body>
@@ -53,7 +61,9 @@ const fmt=ms=>{const t=Math.floor(ms/1000),m=Math.floor(t/60),s=t%60,c=Math.floo
 let tick=null;
 
 function intro(){
- $("#app").innerHTML=`<h1>🔐 פרוץ את הכספת</h1>
+ $("#app").innerHTML=`<div class="loot"><span>💰</span><span>🪙</span><span>🔐</span><span>🪙</span><span>💰</span></div>
+ <h1 class="gold">ברוכים הבאים למשחק הכספות של רובי</h1>
+ <div class="loot"><span>🏆</span><span>💎</span><span>💵</span><span>💎</span><span>🏆</span></div>
  <div class="card"><p><b>איך משחקים?</b></p>
  <p>לפניך 4 כספות בקושי עולה: 3, 4, 5 ואז 6 ספרות. לכל כספת יש רמזים שמובילים לקוד שלה.<br>
  הקלד את הקוד הנכון כדי לעבור לכספת הבאה.<br>
@@ -108,11 +118,13 @@ function win(){
  const t=fmt(S.end-S.start);
  $("#app").innerHTML=`<h1>🎉 פרצת את כל הכספות!</h1>
  <div class="card"><p style="text-align:center">הזמן שלך:</p><div class="big">${t}</div>
- <button class="btn" id="cp">העתק הודעה לשיתוף</button>
+ <div class="loot"><span>💰</span><span>🪙</span><span>💎</span><span>🪙</span><span>💰</span></div>
+ <p class="msg">יפה, הגונב מגנב רומני פטור!<br>מוזמנים לשתף את המשחק לחברים ומשפחה!</p>
+ <button class="btn" id="cp">העתק תוצאה לשיתוף</button>
+ <button class="btn" id="cpg" style="margin-top:10px">העתק משחק לשיתוף</button>
  <button class="btn sec" id="again">שחק שוב</button></div>`;
- $("#cp").onclick=async()=>{
-  const m=`פרצתי את כל 4 הכספות ב־${t} 🔐 תנסו לנצח אותי!`;
-  const btn=$("#cp");let ok=false;
+ const copyText=async(m,btn)=>{
+  let ok=false;
   try{await navigator.clipboard.writeText(m);ok=true}catch(e){}
   if(!ok){
    const ta=document.createElement("textarea");
@@ -121,17 +133,24 @@ function win(){
    try{ok=document.execCommand("copy")}catch(e){}
    ta.remove();
   }
+  const old=$("#manual");if(old)old.remove();
   if(ok){btn.textContent="הועתק ✔"}
   else{
    btn.textContent="סמן והעתק ידנית ↓";
-   if(!$("#manual")){
-    const x=document.createElement("textarea");
-    x.id="manual";x.readOnly=true;x.value=m;x.rows=2;
-    x.style.cssText="width:100%;margin-top:10px;padding:10px;border-radius:10px;border:1px solid var(--line);background:#0b0e13;color:var(--txt);font-size:16px";
-    x.onfocus=()=>x.select();
-    btn.after(x);x.focus();x.select();
-   }
+   const x=document.createElement("textarea");
+   x.id="manual";x.readOnly=true;x.value=m;x.rows=2;
+   x.style.cssText="width:100%;margin-top:10px;padding:10px;border-radius:10px;border:1px solid var(--line);background:#0b0e13;color:var(--txt);font-size:16px";
+   x.onfocus=()=>x.select();
+   btn.after(x);x.focus();x.select();
   }
+ };
+ $("#cp").onclick=()=>{
+  $("#cpg").textContent="העתק משחק לשיתוף";
+  copyText(`פרצתי את כל 4 הכספות ב־${t} 🔐 תנסו לנצח אותי!`,$("#cp"));
+ };
+ $("#cpg").onclick=()=>{
+  $("#cp").textContent="העתק תוצאה לשיתוף";
+  copyText(location.origin+location.pathname,$("#cpg"));
  };
  $("#again").onclick=()=>{S={start:null,level:0,end:null};save();intro()};
 }
